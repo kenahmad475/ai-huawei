@@ -1,0 +1,9 @@
+student_id,attendance_percent,lab_score,quiz_score,group
+S01,95,90,84,A
+S02,80,74,70,A
+S03,55,45,51,B
+S04,88,81,79,B
+S05,100,96,92,A
+S06,70,65,60,B
+S07,92,85,88,A
+S08,60,50,,B

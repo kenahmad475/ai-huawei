@@ -1,0 +1,23 @@
+digraph G {
+ graph [rankdir=TB,bgcolor="white",pad=.25,nodesep=.28,ranksep=.42,label="AI AGENT MISSION CONTROL v2  |  Huawei Cloud ECS",labelloc=t,fontsize=21,fontname="Arial"];
+ node [shape=box,style="rounded,filled",fillcolor="#F2F5FA",color="#B7C4D5",fontname="Arial",fontsize=11,margin=".16,.09"];
+ edge [color="#65758B",fontname="Arial",fontsize=9,arrowsize=.65];
+ user [label="Student browser\nSSH tunnel :8080",fillcolor="#E2E8F0"];
+ api [label="FastAPI dashboard / bounded queue\nHuman approval + policy",fillcolor="#FDE8E9",color="#BB2034"];
+ graphn [label="LangGraph orchestrator\nPlan → Specialist loop → Finish",fillcolor="#FDE8E9",color="#BB2034"];
+ user->api->graphn;
+ {rank=same; cloud [label="Cloud agent"]; research [label="Research agent"]; data [label="Data analyst"]; devops [label="DevOps agent"];}
+ graphn->cloud [label="A2A"];graphn->research [label="A2A"];graphn->data [label="A2A"];graphn->devops [label="A2A"];
+ {rank=same; mc [label="MCP: inspect_ecs",fillcolor="#E4F5ED"]; mr [label="MCP: retrieve_knowledge",fillcolor="#E4F5ED"]; md [label="MCP: analyze_csv",fillcolor="#E4F5ED"]; mv [label="MCP: inspect_logs",fillcolor="#E4F5ED"];}
+ cloud->mc;research->mr;data->md;devops->mv;
+ snapshot [label="Read-only host snapshot\nSystemd collector / scoped Docker CLI"];
+ qdrant [label="Qdrant vector DB\nPersistent cosine search",shape=cylinder,fillcolor="#E4F5ED"];
+ embed [label="Ollama / Nomic embeddings",fillcolor="#E4F5ED"];
+ csv [label="Deterministic CSV statistics"];
+ mc->snapshot;mv->snapshot;mr->embed;mr->qdrant;md->csv;embed->qdrant [style=dashed];
+ chat [label="Ollama Qwen chat\nOptional external compatible API",fillcolor="#F0E9FA"];
+ graphn->chat [style=dashed,label="plan + synthesis"];cloud->chat [style=dashed];research->chat [style=dashed];data->chat [style=dashed];devops->chat [style=dashed];
+ state [label="SQLite\nHistory / memory / graph audit",shape=cylinder];graphn->state;
+ monitor [label="Prometheus + Grafana\nTokens / latency / MCP / A2A / recall"];
+ api->monitor [style=dashed,label="metrics"];
+}

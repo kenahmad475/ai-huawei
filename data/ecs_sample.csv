@@ -1,0 +1,8 @@
+day,cpu_percent,ram_percent,latency_ms,errors,region
+Mon,24,42,120,0,Lahore
+Tue,35,47,160,1,Lahore
+Wed,48,53,240,2,Lahore
+Thu,70,65,400,5,Lahore
+Fri,90,82,820,12,Lahore
+Sat,86,79,710,9,Karachi
+Sun,40,50,200,1,Karachi

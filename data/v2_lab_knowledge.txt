@@ -1,0 +1,2 @@
+HCCDP Mission Control fictional training policy — reference LAB-V2-42.
+For this classroom only, the fictional service Aurora has a target p95 latency of 180 milliseconds and a warning threshold of 70 percent sustained CPU utilization for five minutes. If the threshold is exceeded, inspect the task queue and model inference latency before requesting manual review. The fictional incident response owner is the Cloud Reliability Group. No automatic infrastructure action is authorized. These are sample teaching values, not Huawei Cloud service limits.

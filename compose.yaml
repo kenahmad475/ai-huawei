@@ -1,0 +1,134 @@
+name: ai-mission-control
+x-model-env: &model-env
+  AI_PROVIDER: '${AI_PROVIDER:-ollama}'
+  AI_MODEL: '${AI_MODEL:-qwen2.5:3b-instruct-q4_K_M}'
+  AI_BASE_URL: '${AI_BASE_URL:-http://ollama:11434}'
+  AI_API_KEY: '${AI_API_KEY:-}'
+  AI_JSON_MODE: '${AI_JSON_MODE:-1}'
+  MODEL_TIMEOUT: '${MODEL_TIMEOUT:-240}'
+  MODEL_MAX_TOKENS: '${MODEL_MAX_TOKENS:-160}'
+  TASK_TIMEOUT: '${TASK_TIMEOUT:-1800}'
+  TASK_CONCURRENCY: '${TASK_CONCURRENCY:-1}'
+  GRAPH_ENGINE: '${GRAPH_ENGINE:-langgraph}'
+  AGENT_TRANSPORT: '${AGENT_TRANSPORT:-a2a}'
+  RAG_MODE: '${RAG_MODE:-semantic}'
+  EMBED_MODEL: '${EMBED_MODEL:-nomic-embed-text:v1.5}'
+  EMBED_BASE_URL: '${EMBED_BASE_URL:-http://ollama:11434}'
+  QDRANT_URL: http://qdrant:6333
+x-app: &app
+  image: ai-mission-control-app:3.0
+  build: .
+  restart: unless-stopped
+  environment: *model-env
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  mem_limit: 384m
+  cpus: 1.0
+  logging: &logging
+    driver: json-file
+    options: {max-size: "5m", max-file: "2"}
+  networks: [agents]
+x-worker: &worker
+  <<: *app
+  command: [uvicorn, app.worker:app, --host, 0.0.0.0, --port, '8001', --no-access-log]
+  healthcheck:
+    test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health',timeout=2)"]
+    interval: 15s
+    timeout: 4s
+    retries: 3
+services:
+  api:
+    <<: *app
+    mem_limit: 768m
+    cpus: 1.5
+    ports: ['${BIND_ADDRESS:-127.0.0.1}:${APP_PORT:-8080}:8000']
+    volumes: [state:/state, '/var/lib/ai-mission-observe:/observe:ro']
+    networks: [agents, monitoring, vector]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=2)"]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+  cloud:
+    <<: *worker
+    environment:
+      <<: *model-env
+      AGENT_ID: cloud
+    volumes: ['/var/lib/ai-mission-observe:/observe:ro']
+  research:
+    <<: *worker
+    environment:
+      <<: *model-env
+      AGENT_ID: research
+    networks: [agents, vector]
+    mem_limit: 768m
+  data:
+    <<: *worker
+    environment:
+      <<: *model-env
+      AGENT_ID: data
+  devops:
+    <<: *worker
+    environment:
+      <<: *model-env
+      AGENT_ID: devops
+    volumes: ['/var/lib/ai-mission-observe:/observe:ro']
+  ollama:
+    image: ollama/ollama:0.11.10
+    profiles: [local]
+    restart: unless-stopped
+    environment: {OLLAMA_NUM_PARALLEL: '1', OLLAMA_MAX_LOADED_MODELS: '1', OLLAMA_KEEP_ALIVE: '5m'}
+    volumes: [models:/root/.ollama]
+    mem_limit: '${OLLAMA_MEMORY:-6g}'
+    pids_limit: 512
+    logging: *logging
+    networks: [agents]
+    healthcheck:
+      test: [CMD, ollama, list]
+      interval: 20s
+      timeout: 8s
+      retries: 5
+  qdrant:
+    image: qdrant/qdrant:v1.15.4
+    restart: unless-stopped
+    volumes: [vectors:/qdrant/storage]
+    mem_limit: 512m
+    networks: [vector]
+    logging: *logging
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    ports: ['127.0.0.1:${PROMETHEUS_PORT:-9090}:9090']
+    volumes: ['./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro', './monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro', prom:/prometheus]
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=3d, --storage.tsdb.retention.size=500MB]
+    mem_limit: 384m
+    logging: *logging
+    networks: [monitoring]
+  grafana:
+    image: grafana/grafana:12.1.1
+    restart: unless-stopped
+    ports: ['127.0.0.1:${GRAFANA_PORT:-3000}:3000']
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: 'true'
+      GF_SECURITY_ADMIN_PASSWORD: '${GRAFANA_ADMIN_PASSWORD:?Run deploy.sh to initialize .env}'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+    volumes: ['./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro','./monitoring/grafana/dashboards:/etc/mission-dashboards:ro',grafana:/var/lib/grafana]
+    mem_limit: 384m
+    logging: *logging
+    networks: [monitoring]
+networks:
+  agents: {}
+  monitoring: {}
+  vector: {internal: true}
+volumes:
+  state: {}
+  models: {}
+  prom: {}
+  grafana: {}
+  vectors: {}

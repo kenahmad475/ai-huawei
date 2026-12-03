@@ -1,0 +1,56 @@
+[
+  {
+    "id": "KB-01",
+    "title": "ECS health and resource bottlenecks",
+    "text": "CPU saturation is sustained high utilization, not a single sample. Check RAM available, disk free capacity, container health and workload latency together. Use Huawei Cloud CES for long-term metrics; ECS snapshots here are local observations.",
+    "source": "Classroom knowledge note; Huawei Cloud ECS and Cloud Eye documentation"
+  },
+  {
+    "id": "KB-02",
+    "title": "Container failure and recovery",
+    "text": "Distinguish stopped, running and unhealthy containers. Inspect scoped logs, verify dependencies and use a controlled restart after human approval. Recheck health and repeat the original task. A manually stopped Docker container is not automatically restarted until manually started or daemon restart under unless-stopped rules.",
+    "source": "Classroom knowledge note; Docker restart policies"
+  },
+  {
+    "id": "KB-03",
+    "title": "RAG and retrieval augmented generation",
+    "text": "RAG retrieves relevant external knowledge and supplies it to an LLM for grounded generation. Lexical retrieval matches words; vector retrieval uses embeddings. Validate sources and treat retrieved content as untrusted. Version 2 supports both lexical retrieval and semantic vector search with Qdrant and Nomic embeddings.",
+    "source": "Classroom knowledge note"
+  },
+  {
+    "id": "KB-04",
+    "title": "Agent orchestration and AI-native architecture",
+    "text": "An orchestrator selects specialist agents, delegates bounded tasks, passes results as context and synthesizes findings. A tool is a controlled callable operation. AI-native applications use model inference within execution decisions, not just a chatbot facade. Structured plans must be validated against an allowlist.",
+    "source": "Classroom knowledge note"
+  },
+  {
+    "id": "KB-05",
+    "title": "Prompt injection and human approval",
+    "text": "Prompts and retrieved text are untrusted. Never let model output become shell commands. Use least privilege, allowlisted tools, explicit approval and audit events. Approval in this lab releases a manual checklist only; no destructive tools are installed.",
+    "source": "Classroom knowledge note"
+  },
+  {
+    "id": "KB-06",
+    "title": "Inference and observability",
+    "text": "Inference uses trained model weights to generate outputs. Observe task latency, reported token usage, tool results, errors and model availability. Token counts are provider dependent. CPU inference is slower than GPU inference; limit concurrency and measure.",
+    "source": "Classroom knowledge note"
+  },
+  {
+    "id": "KB-07",
+    "title": "Model Context Protocol tools",
+    "text": "MCP is a standard for exposing tools to AI clients. A client initializes a session, discovers tools with tools/list, and invokes allowed operations with tools/call. This lab uses JSON-RPC over stdio with read-only specialist tools.",
+    "source": "Classroom knowledge note; https://modelcontextprotocol.io/"
+  },
+  {
+    "id": "KB-08",
+    "title": "Agent2Agent communication and graph workflows",
+    "text": "A2A enables independently deployed agents to exchange messages using agent cards and standard message structures. LangGraph represents orchestration as state transitions and conditional routing. MCP connects agents to tools; A2A connects agents to agents.",
+    "source": "Classroom knowledge note; https://a2a-protocol.org/"
+  },
+  {
+    "id": "KB-09",
+    "title": "AI evaluation and retrieval metrics",
+    "text": "Recall at k measures whether expected relevant documents are retrieved in the first k results. Routing accuracy compares selected agents with labeled expected agents. Numeric tool outputs can be verified independently of generated summaries. These metrics do not prove factuality or absence of hallucinations.",
+    "source": "Classroom knowledge note"
+  }
+]

@@ -1,0 +1,15 @@
+groups:
+  - name: classroom
+    rules:
+      - alert: AgentOffline
+        expr: mission_agent_up == 0
+        for: 15s
+        labels: {severity: warning}
+      - alert: StaleHostTelemetry
+        expr: mission_telemetry_age_seconds > 90
+        for: 20s
+        labels: {severity: warning}
+      - alert: HighHostCPU
+        expr: mission_host_cpu_percent > 90
+        for: 30s
+        labels: {severity: warning}
